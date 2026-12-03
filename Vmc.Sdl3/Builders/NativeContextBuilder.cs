@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Text;
+using Microsoft.Extensions.Logging;
 using Vmc.Sdl3.Internals;
 
 namespace Vmc.Sdl3.Builders;
@@ -9,8 +10,11 @@ namespace Vmc.Sdl3.Builders;
 /// </summary>
 public sealed class NativeContextBuilder
 {
-    private Sdl.InitFlags _initFlags;
     private readonly Dictionary<byte[], string?> _appMetadata = [];
+
+    private Sdl.InitFlags _initFlags;
+    private ILogger? _logger;
+    private GCHandle _loggerHandle = default;
 
     /// <summary>
     /// Adds the audio subsystem to the SDL initialization flags.
@@ -170,18 +174,31 @@ public sealed class NativeContextBuilder
     }
 
     /// <summary>
+    /// Sets the logger for the native context.
+    /// </summary>
+    /// <param name="logger">The logger instance.</param>
+    /// <returns>The current instance of <see cref="NativeContextBuilder"/> for method chaining.</returns>
+    public NativeContextBuilder WithLogger<T>(ILogger<T> logger)
+    {
+        _logger = logger;
+        _loggerHandle = GCHandle.Alloc(_logger);
+        return this;
+    }
+
+    /// <summary>
     /// Builds the native context for the application, initializing SDL with the specified subsystems and setting the application metadata.
     /// </summary>
     /// <returns>The built <see cref="NativeContext"/> instance.</returns>
     /// <exception cref="InvalidOperationException">Thrown if SDL fails to initialize with the specified subsystems or metadata.</exception>
     public NativeContext Build()
     {
+        InitLoggingPriorities();
         InitAppMetadata();
         return !Sdl.UnsafeInitSubSystem(_initFlags)
             ? throw new InvalidOperationException(
                 $"Failed to initialize SDL with subsystems {_initFlags}: {Sdl.GetError()}."
             )
-            : new NativeContext();
+            : new NativeContext(_logger, _loggerHandle);
     }
 
     /// <summary>
@@ -203,6 +220,44 @@ public sealed class NativeContextBuilder
             context = null;
             error = ex.Message;
             return false;
+        }
+    }
+
+    private void InitLoggingPriorities()
+    {
+        if (_logger is null)
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Invalid);
+            return;
+        }
+
+        if (_logger.IsEnabled(LogLevel.Trace))
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Trace);
+        }
+        else if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Debug);
+        }
+        else if (_logger.IsEnabled(LogLevel.Information))
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Info);
+        }
+        else if (_logger.IsEnabled(LogLevel.Warning))
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Warn);
+        }
+        else if (_logger.IsEnabled(LogLevel.Error))
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Error);
+        }
+        else if (_logger.IsEnabled(LogLevel.Critical))
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Critical);
+        }
+        else
+        {
+            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Invalid);
         }
     }
 
