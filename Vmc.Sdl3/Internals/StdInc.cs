@@ -1,0 +1,24 @@
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+
+namespace Vmc.Sdl3.Internals;
+
+internal static unsafe partial class Sdl
+{
+    [LibraryImport(DllName, EntryPoint = "SDL_free")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial void Free(void* ptr);
+
+    public static void InitInterface(IOStreamInterface* iface)
+    {
+        ZeroP(iface);
+        iface->Version = (uint)sizeof(IOStreamInterface);
+    }
+
+    [LibraryImport(DllName, EntryPoint = "SDL_memset")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    private static partial void MemSet(void* dst, int c, nuint len);
+
+    private static void ZeroP<T>(T* ptr)
+        where T : unmanaged => MemSet(ptr, 0, (nuint)sizeof(T));
+}
