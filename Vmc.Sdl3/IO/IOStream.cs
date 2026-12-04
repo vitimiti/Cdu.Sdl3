@@ -30,7 +30,10 @@ public sealed unsafe class IOStream : Stream
     /// <summary>
     /// Gets a value indicating whether the stream can be read.
     /// </summary>
-    public override bool CanRead => _context is not null && !_disposed;
+    public override bool CanRead =>
+        _context is not null
+        && !_disposed
+        && Sdl.GetIOStatus(_context) is not Sdl.IOStatus.WriteOnly;
 
     /// <summary>
     /// Gets a value indicating whether the stream can be sought.
@@ -40,7 +43,10 @@ public sealed unsafe class IOStream : Stream
     /// <summary>
     /// Gets a value indicating whether the stream can be written to.
     /// </summary>
-    public override bool CanWrite => _context is not null && !_disposed;
+    public override bool CanWrite =>
+        _context is not null
+        && !_disposed
+        && Sdl.GetIOStatus(_context) is not Sdl.IOStatus.ReadOnly;
 
     /// <summary>
     /// Gets the length of the stream.
@@ -343,11 +349,14 @@ public sealed unsafe class IOStream : Stream
     /// </summary>
     /// <param name="value">The desired length of the stream.</param>
     /// <exception cref="ObjectDisposedException">Thrown if the stream has been disposed.</exception>
-    /// <exception cref="NotImplementedException">Thrown as this method is not implemented.</exception>
+    /// <exception cref="NotSupportedException">Thrown as setting the length is not supported.</exception>
+    /// <remarks>
+    /// This stream does not support setting the length, and attempting to do so will always throw a <see cref="NotSupportedException"/>.
+    /// </remarks>
     public override void SetLength(long value)
     {
         ThrowIfDisposed();
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     /// <summary>
