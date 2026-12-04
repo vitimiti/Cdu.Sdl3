@@ -15,6 +15,13 @@ internal static unsafe partial class Sdl
         iface->Version = (uint)sizeof(IOStreamInterface);
     }
 
+    public readonly record struct Time(long Value)
+    {
+        public static implicit operator long(Time time) => time.Value;
+
+        public static implicit operator Time(long value) => new(value);
+    }
+
     [LibraryImport(DllName, EntryPoint = "SDL_memset")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     private static partial void MemSet(void* dst, int c, nuint len);
