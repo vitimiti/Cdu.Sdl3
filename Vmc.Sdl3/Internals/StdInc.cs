@@ -15,6 +15,12 @@ internal static unsafe partial class Sdl
         iface->Version = (uint)sizeof(IOStreamInterface);
     }
 
+    public static void InitInterface(StorageInterface* iface)
+    {
+        ZeroP(iface);
+        iface->Version = (uint)sizeof(StorageInterface);
+    }
+
     public readonly record struct Time(long Value)
     {
         public static implicit operator long(Time time) => time.Value;

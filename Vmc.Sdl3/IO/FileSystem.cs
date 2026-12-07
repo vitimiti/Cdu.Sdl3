@@ -434,15 +434,7 @@ public static unsafe class FileSystem
                 );
             }
 
-            PathInfo actualInfo = new(
-                info.Type,
-                info.Size,
-                DateTimeOffset.UnixEpoch.AddTicks(Utilities.NanosecondsToTicks(info.CreateTime)),
-                DateTimeOffset.UnixEpoch.AddTicks(Utilities.NanosecondsToTicks(info.ModifyTime)),
-                DateTimeOffset.UnixEpoch.AddTicks(Utilities.NanosecondsToTicks(info.AccessTime))
-            );
-
-            return actualInfo;
+            return Utilities.CreatePathInfoFromNative(info);
         }
         finally
         {
@@ -609,8 +601,15 @@ public static unsafe class FileSystem
         }
     }
 
+    /// <summary>
+    /// Handles the enumeration of a directory entry during a directory traversal operation.
+    /// </summary>
+    /// <param name="userData">A pointer to user-defined data passed to the callback.</param>
+    /// <param name="dirName">The name of the directory being enumerated.</param>
+    /// <param name="fName">The name of the file or subdirectory within the directory.</param>
+    /// <returns>An <see cref="EnumerationResult"/> indicating the outcome of the enumeration.</returns>
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
-    private static EnumerationResult EnumerateDirectoryHandler(
+    internal static EnumerationResult EnumerateDirectoryHandler(
         void* userData,
         byte* dirName,
         byte* fName

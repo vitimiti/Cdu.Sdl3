@@ -1,3 +1,5 @@
+using Vmc.Sdl3.IO;
+
 namespace Vmc.Sdl3.Internals;
 
 /// <summary>
@@ -6,9 +8,35 @@ namespace Vmc.Sdl3.Internals;
 internal static class Utilities
 {
     /// <summary>
-    /// Converts a time value from nanoseconds to ticks.
+    /// Creates a <see cref="PathInfo"/> instance from a native SDL path info structure.
     /// </summary>
-    /// <param name="nanoseconds">The time value in nanoseconds.</param>
-    /// <returns>The equivalent time value in ticks.</returns>
-    public static long NanosecondsToTicks(long nanoseconds) => nanoseconds / 100;
+    /// <param name="nativePathInfo">The native SDL path info structure.</param>
+    /// <returns>A <see cref="PathInfo"/> instance representing the path info.</returns>
+    public static PathInfo CreatePathInfoFromNative(Sdl.PathInfo nativePathInfo) =>
+        new(
+            nativePathInfo.Type,
+            nativePathInfo.Size,
+            DateTimeOffset.UnixEpoch.AddTicks(NanosecondsToTicks(nativePathInfo.CreateTime)),
+            DateTimeOffset.UnixEpoch.AddTicks(NanosecondsToTicks(nativePathInfo.ModifyTime)),
+            DateTimeOffset.UnixEpoch.AddTicks(NanosecondsToTicks(nativePathInfo.AccessTime))
+        );
+
+    /// <summary>
+    /// Creates a native SDL path info structure from a managed <see cref="PathInfo"/> instance.
+    /// </summary>
+    /// <param name="pathInfo">The managed <see cref="PathInfo"/> instance.</param>
+    /// <returns>A native SDL path info structure representing the path info.</returns>
+    public static Sdl.PathInfo CreateNativePathInfoFromManaged(PathInfo pathInfo) =>
+        new()
+        {
+            Type = pathInfo.Type,
+            Size = pathInfo.Size,
+            CreateTime = TicksToNanoseconds(pathInfo.CreateTime.UtcTicks),
+            ModifyTime = TicksToNanoseconds(pathInfo.ModifyTime.UtcTicks),
+            AccessTime = TicksToNanoseconds(pathInfo.AccessTime.UtcTicks),
+        };
+
+    private static long NanosecondsToTicks(long nanoseconds) => nanoseconds / 100;
+
+    private static long TicksToNanoseconds(long ticks) => ticks * 100;
 }
