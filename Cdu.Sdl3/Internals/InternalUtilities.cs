@@ -5,7 +5,7 @@ namespace Cdu.Sdl3.Internals;
 /// <summary>
 /// A class with utility methods for internal use within the Cdu.Sdl3 library.
 /// </summary>
-internal static class Utilities
+internal static class InternalUtilities
 {
     /// <summary>
     /// Creates a <see cref="PathInfo"/> instance from a native SDL path info structure.

@@ -8,11 +8,11 @@ internal static unsafe partial class Sdl
 {
     [LibraryImport(DllName, EntryPoint = "SDL_SetLogPriorities")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void UnsafeSetLogPriorities(LogPriority priority);
+    public static partial void SetLogPriorities(LogPriority priority);
 
     [LibraryImport(DllName, EntryPoint = "SDL_SetLogOutputFunction")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void UnsafeSetLogOutputFunction(
+    public static partial void SetLogOutputFunction(
         delegate* unmanaged[Cdecl]<void*, LogCategory, LogPriority, byte*, void> callback,
         void* userdata
     );

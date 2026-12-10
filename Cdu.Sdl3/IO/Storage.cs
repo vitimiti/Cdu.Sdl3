@@ -462,7 +462,7 @@ public sealed unsafe class Storage : IDisposable
                 ? throw new InvalidOperationException(
                     $"Failed to get storage path info for '{path}': {Sdl.GetError()}."
                 )
-                : Utilities.CreatePathInfoFromNative(info);
+                : InternalUtilities.CreatePathInfoFromNative(info);
         }
         finally
         {
@@ -665,7 +665,7 @@ public sealed unsafe class Storage : IDisposable
         {
             var pathStr = Marshal.PtrToStringUTF8((nint)path) ?? string.Empty;
             var result = callbacks.Info(pathStr);
-            *info = Utilities.CreateNativePathInfoFromManaged(result);
+            *info = InternalUtilities.CreateNativePathInfoFromManaged(result);
             return 1; // true
         }
         catch

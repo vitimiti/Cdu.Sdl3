@@ -434,7 +434,7 @@ public static unsafe class FileSystem
                 );
             }
 
-            return Utilities.CreatePathInfoFromNative(info);
+            return InternalUtilities.CreatePathInfoFromNative(info);
         }
         finally
         {

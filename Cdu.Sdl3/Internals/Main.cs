@@ -7,5 +7,5 @@ internal static partial class Sdl
 {
     [LibraryImport(DllName, EntryPoint = "SDL_SetMainReady")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void UnsafeSetMainReady();
+    public static partial void SetMainReady();
 }

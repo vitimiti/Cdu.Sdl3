@@ -44,7 +44,7 @@ public class PropertyGroup : IDisposable
     /// <exception cref="InvalidOperationException">Thrown if the property group could not be created.</exception>
     public PropertyGroup()
     {
-        ID = Sdl.UnsafeCreateProperties();
+        ID = Sdl.CreateProperties();
         if (ID == 0)
         {
             throw new InvalidOperationException(
@@ -83,7 +83,7 @@ public class PropertyGroup : IDisposable
     /// <returns><see langword="true" /> if the property group was created successfully; otherwise, <see langword="false" />.</returns>
     public static bool TryCreatePropertyGroup(out PropertyGroup? group, out string? error)
     {
-        var id = Sdl.UnsafeCreateProperties();
+        var id = Sdl.CreateProperties();
         if (id == 0)
         {
             error = Sdl.GetError();
@@ -127,7 +127,7 @@ public class PropertyGroup : IDisposable
 
         if (_ownsProperties)
         {
-            Sdl.UnsafeDestroyProperties(ID);
+            Sdl.DestroyProperties(ID);
         }
     }
 
@@ -140,7 +140,7 @@ public class PropertyGroup : IDisposable
     public void CopyPropertiesTo(PropertyGroup target)
     {
         ThrowIfDisposed();
-        if (!Sdl.UnsafeCopyProperties(ID, target.ID))
+        if (!Sdl.CopyProperties(ID, target.ID))
         {
             throw new InvalidOperationException($"Failed to copy properties: {Sdl.GetError()}.");
         }
@@ -156,7 +156,7 @@ public class PropertyGroup : IDisposable
     public bool TryCopyPropertiesTo(PropertyGroup target, out string? error)
     {
         ThrowIfDisposed();
-        if (!Sdl.UnsafeCopyProperties(ID, target.ID))
+        if (!Sdl.CopyProperties(ID, target.ID))
         {
             error = Sdl.GetError();
             return false;
@@ -175,7 +175,7 @@ public class PropertyGroup : IDisposable
     public IDisposable Lock()
     {
         ThrowIfDisposed();
-        return !Sdl.UnsafeLockProperties(ID)
+        return !Sdl.LockProperties(ID)
             ? throw new InvalidOperationException($"Failed to lock properties: {Sdl.GetError()}.")
             : (IDisposable)new LockedPropertyGroup(this);
     }
@@ -198,7 +198,7 @@ public class PropertyGroup : IDisposable
             if (cleanup is null)
             {
                 CallbacksInstances.PointerCleanup = null;
-                if (!Sdl.UnsafeSetPointerPropertyWithCleanup(ID, namePtr, (void*)value, null, null))
+                if (!Sdl.SetPointerPropertyWithCleanup(ID, namePtr, (void*)value, null, null))
                 {
                     throw new InvalidOperationException(
                         $"Failed to set pointer property '{name}' to '0x{value:x16}': {Sdl.GetError()}."
@@ -209,7 +209,7 @@ public class PropertyGroup : IDisposable
             {
                 CallbacksInstances.PointerCleanup = cleanup;
                 if (
-                    !Sdl.UnsafeSetPointerPropertyWithCleanup(
+                    !Sdl.SetPointerPropertyWithCleanup(
                         ID,
                         namePtr,
                         (void*)value,
@@ -273,7 +273,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            if (!Sdl.UnsafeSetPointerProperty(ID, namePtr, (void*)value))
+            if (!Sdl.SetPointerProperty(ID, namePtr, (void*)value))
             {
                 throw new InvalidOperationException(
                     $"Failed to set pointer property '{name}' to '0x{value:x16}': {Sdl.GetError()}."
@@ -324,7 +324,7 @@ public class PropertyGroup : IDisposable
         var valuePtr = value is null ? null : (byte*)Marshal.StringToCoTaskMemUTF8(value);
         try
         {
-            if (!Sdl.UnsafeSetStringProperty(ID, namePtr, valuePtr))
+            if (!Sdl.SetStringProperty(ID, namePtr, valuePtr))
             {
                 throw new InvalidOperationException(
                     $"Failed to set string property '{name}' to '{value}': {Sdl.GetError()}."
@@ -379,7 +379,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            if (!Sdl.UnsafeSetNumberProperty(ID, namePtr, value))
+            if (!Sdl.SetNumberProperty(ID, namePtr, value))
             {
                 throw new InvalidOperationException(
                     $"Failed to set number property '{name}' to '{value}': {Sdl.GetError()}."
@@ -429,7 +429,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            if (!Sdl.UnsafeSetFloatProperty(ID, namePtr, value))
+            if (!Sdl.SetFloatProperty(ID, namePtr, value))
             {
                 throw new InvalidOperationException(
                     $"Failed to set float property '{name}' to '{value}': {Sdl.GetError()}."
@@ -479,7 +479,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            if (!Sdl.UnsafeSetBooleanProperty(ID, namePtr, value))
+            if (!Sdl.SetBooleanProperty(ID, namePtr, value))
             {
                 throw new InvalidOperationException(
                     $"Failed to set boolean property '{name}' to '{value}': {Sdl.GetError()}."
@@ -528,7 +528,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            return Sdl.UnsafeHasProperty(ID, namePtr);
+            return Sdl.HasProperty(ID, namePtr);
         }
         finally
         {
@@ -549,7 +549,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            return Sdl.UnsafeGetPropertyType(ID, namePtr);
+            return Sdl.GetPropertyType(ID, namePtr);
         }
         finally
         {
@@ -571,7 +571,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            return (nint)Sdl.UnsafeGetPointerProperty(ID, namePtr, (void*)defaultValue);
+            return (nint)Sdl.GetPointerProperty(ID, namePtr, (void*)defaultValue);
         }
         finally
         {
@@ -597,7 +597,7 @@ public class PropertyGroup : IDisposable
         try
         {
             return Marshal.PtrToStringUTF8(
-                (nint)Sdl.UnsafeGetStringProperty(ID, namePtr, defaultValuePtr)
+                (nint)Sdl.GetStringProperty(ID, namePtr, defaultValuePtr)
             );
         }
         finally
@@ -625,7 +625,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            return Sdl.UnsafeGetNumberProperty(ID, namePtr, defaultValue);
+            return Sdl.GetNumberProperty(ID, namePtr, defaultValue);
         }
         finally
         {
@@ -647,7 +647,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            return Sdl.UnsafeGetFloatProperty(ID, namePtr, defaultValue);
+            return Sdl.GetFloatProperty(ID, namePtr, defaultValue);
         }
         finally
         {
@@ -669,7 +669,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            return Sdl.UnsafeGetBooleanProperty(ID, namePtr, defaultValue);
+            return Sdl.GetBooleanProperty(ID, namePtr, defaultValue);
         }
         finally
         {
@@ -690,7 +690,7 @@ public class PropertyGroup : IDisposable
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
-            if (!Sdl.UnsafeClearProperty(ID, namePtr))
+            if (!Sdl.ClearProperty(ID, namePtr))
             {
                 throw new InvalidOperationException(
                     $"Failed to clear property '{name}': {Sdl.GetError()}."
@@ -735,7 +735,7 @@ public class PropertyGroup : IDisposable
         ThrowIfDisposed();
         ArgumentNullException.ThrowIfNull(callback);
         if (
-            !Sdl.UnsafeEnumerateProperties(
+            !Sdl.EnumerateProperties(
                 ID,
                 &EnumeratePropertiesHandler,
                 (void*)GCHandle.ToIntPtr(_callbacksHandle)
@@ -872,7 +872,7 @@ public class PropertyGroup : IDisposable
             _disposed = true;
             try
             {
-                Sdl.UnsafeUnlockProperties(Group.ID);
+                Sdl.UnlockProperties(Group.ID);
                 Unlocked = true;
             }
             catch

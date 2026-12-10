@@ -27,10 +27,10 @@ public sealed class NativeContext : IDisposable
     {
         _logger = logger;
         _loggerHandle = loggerHandle;
-        Sdl.UnsafeSetMainReady();
+        Sdl.SetMainReady();
         if (_logger is not null && _loggerHandle.IsAllocated)
         {
-            Sdl.UnsafeSetLogOutputFunction(
+            Sdl.SetLogOutputFunction(
                 &LoggerCallbackHandler,
                 (void*)GCHandle.ToIntPtr(_loggerHandle)
             );
@@ -50,18 +50,18 @@ public sealed class NativeContext : IDisposable
         _disposed = true;
         foreach (var flag in Enum.GetValues<Sdl.InitFlags>())
         {
-            if ((int)Sdl.UnsafeWasInit(flag) != 0)
+            if ((int)Sdl.WasInit(flag) != 0)
             {
-                Sdl.UnsafeQuitSubSystem(flag);
+                Sdl.QuitSubSystem(flag);
             }
         }
 
-        Sdl.UnsafeQuit();
+        Sdl.Quit();
         if (_loggerHandle.IsAllocated)
         {
             _loggerHandle.Free();
         }
-        Sdl.UnsafeSetLogOutputFunction(null, null);
+        Sdl.SetLogOutputFunction(null, null);
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]

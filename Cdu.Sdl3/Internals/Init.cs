@@ -18,29 +18,29 @@ internal static unsafe partial class Sdl
     [LibraryImport(DllName, EntryPoint = "SDL_InitSubSystem")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool UnsafeInitSubSystem(InitFlags flags);
+    public static partial bool InitSubSystem(InitFlags flags);
 
     [LibraryImport(DllName, EntryPoint = "SDL_QuitSubSystem")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void UnsafeQuitSubSystem(InitFlags flags);
+    public static partial void QuitSubSystem(InitFlags flags);
 
     [LibraryImport(DllName, EntryPoint = "SDL_WasInit")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial InitFlags UnsafeWasInit(InitFlags flags);
+    public static partial InitFlags WasInit(InitFlags flags);
 
     [LibraryImport(DllName, EntryPoint = "SDL_Quit")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
-    public static partial void UnsafeQuit();
+    public static partial void Quit();
 
     [LibraryImport(DllName, EntryPoint = "SDL_IsMainThread")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool UnsafeIsMainThread();
+    public static partial bool IsMainThread();
 
     [LibraryImport(DllName, EntryPoint = "SDL_SetAppMetadataPropety")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     [return: MarshalAs(UnmanagedType.I1)]
-    public static partial bool UnsafeSetAppMetadataProperty(byte* name, byte* value);
+    public static partial bool SetAppMetadataProperty(byte* name, byte* value);
 
     [Flags]
     public enum InitFlags : uint

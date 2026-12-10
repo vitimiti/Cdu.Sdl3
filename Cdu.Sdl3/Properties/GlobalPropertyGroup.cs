@@ -15,7 +15,7 @@ public sealed class GlobalPropertyGroup : PropertyGroup
     /// </summary>
     /// <exception cref="InvalidOperationException">Thrown if the global property group could not be obtained.</exception>
     public GlobalPropertyGroup()
-        : base(Sdl.UnsafeGetGlobalProperties(), ownsProperties: false)
+        : base(Sdl.GetGlobalProperties(), ownsProperties: false)
     {
         if (ID == 0)
         {
@@ -40,7 +40,7 @@ public sealed class GlobalPropertyGroup : PropertyGroup
     /// <returns><see langword="true" /> if the global property group was obtained successfully; otherwise, <see langword="false" />.</returns>
     public static bool TryGetGlobalPropertyGroup(out GlobalPropertyGroup? group, out string? error)
     {
-        var id = Sdl.UnsafeGetGlobalProperties();
+        var id = Sdl.GetGlobalProperties();
         if (id == 0)
         {
             error = Sdl.GetError();

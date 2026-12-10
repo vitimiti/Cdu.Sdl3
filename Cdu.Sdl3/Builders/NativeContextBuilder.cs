@@ -194,7 +194,7 @@ public sealed class NativeContextBuilder
     {
         InitLoggingPriorities();
         InitAppMetadata();
-        return !Sdl.UnsafeInitSubSystem(_initFlags)
+        return !Sdl.InitSubSystem(_initFlags)
             ? throw new InvalidOperationException(
                 $"Failed to initialize SDL with subsystems {_initFlags}: {Sdl.GetError()}."
             )
@@ -227,37 +227,37 @@ public sealed class NativeContextBuilder
     {
         if (_logger is null)
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Invalid);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Invalid);
             return;
         }
 
         if (_logger.IsEnabled(LogLevel.Trace))
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Trace);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Trace);
         }
         else if (_logger.IsEnabled(LogLevel.Debug))
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Debug);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Debug);
         }
         else if (_logger.IsEnabled(LogLevel.Information))
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Info);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Info);
         }
         else if (_logger.IsEnabled(LogLevel.Warning))
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Warn);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Warn);
         }
         else if (_logger.IsEnabled(LogLevel.Error))
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Error);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Error);
         }
         else if (_logger.IsEnabled(LogLevel.Critical))
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Critical);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Critical);
         }
         else
         {
-            Sdl.UnsafeSetLogPriorities(Sdl.LogPriority.Invalid);
+            Sdl.SetLogPriorities(Sdl.LogPriority.Invalid);
         }
     }
 
@@ -270,7 +270,7 @@ public sealed class NativeContextBuilder
             {
                 fixed (byte* keyPtr = kvp.Key)
                 {
-                    if (!Sdl.UnsafeSetAppMetadataProperty(keyPtr, valuePtr))
+                    if (!Sdl.SetAppMetadataProperty(keyPtr, valuePtr))
                     {
                         throw new InvalidOperationException(
                             $"Failed to set app metadata for key {Encoding.UTF8.GetString(kvp.Key)}: {Sdl.GetError()}."
