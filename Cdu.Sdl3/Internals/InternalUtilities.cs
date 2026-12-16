@@ -1,3 +1,4 @@
+using System.Drawing;
 using Cdu.Sdl3.IO;
 
 namespace Cdu.Sdl3.Internals;
@@ -35,6 +36,44 @@ internal static class InternalUtilities
             ModifyTime = TicksToNanoseconds(pathInfo.ModifyTime.UtcTicks),
             AccessTime = TicksToNanoseconds(pathInfo.AccessTime.UtcTicks),
         };
+
+    /// <summary>
+    /// Converts an array of managed <see cref="Color"/> instances to an array of native SDL color structures.
+    /// </summary>
+    /// <param name="colors">The array of managed <see cref="Color"/> instances.</param>
+    /// <returns>An array of native SDL color structures representing the colors.</returns>
+    public static Sdl.Color[] CreateNativeColors(ReadOnlySpan<Color> colors)
+    {
+        var result = new Sdl.Color[colors.Length];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            result[i] = new Sdl.Color
+            {
+                R = colors[i].R,
+                G = colors[i].G,
+                B = colors[i].B,
+                A = colors[i].A,
+            };
+        }
+
+        return result;
+    }
+
+    /// <summary>
+    /// Converts an array of native SDL color structures to an array of managed <see cref="Color"/> instances.
+    /// </summary>
+    /// <param name="colors">The array of native SDL color structures.</param>
+    /// <returns>An array of managed <see cref="Color"/> instances representing the colors.</returns>
+    public static Color[] CreateManagedColors(ReadOnlySpan<Sdl.Color> colors)
+    {
+        var result = new Color[colors.Length];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            result[i] = Color.FromArgb(colors[i].A, colors[i].R, colors[i].G, colors[i].B);
+        }
+
+        return result;
+    }
 
     private static long NanosecondsToTicks(long nanoseconds) => nanoseconds / 100;
 

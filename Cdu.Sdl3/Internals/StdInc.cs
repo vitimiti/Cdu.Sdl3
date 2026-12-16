@@ -21,6 +21,9 @@ internal static unsafe partial class Sdl
         iface->Version = (uint)sizeof(StorageInterface);
     }
 
+    public static uint FourCC(char a, char b, char c, char d) =>
+        (uint)(a | b << 8 | c << 16 | d << 24);
+
     public readonly record struct Time(long Value)
     {
         public static implicit operator long(Time time) => time.Value;
