@@ -78,8 +78,8 @@ public class PropertyGroup : IDisposable
     /// <summary>
     /// Attempts to create a new property group.
     /// </summary>
-    /// <param name="group">The created property group if successful; otherwise, null.</param>
-    /// <param name="error">The error message if creation failed; otherwise, null.</param>
+    /// <param name="group">The created property group if successful; otherwise, <see langword="null" />.</param>
+    /// <param name="error">The error message if creation failed; otherwise, <see langword="null" />.</param>
     /// <returns><see langword="true" /> if the property group was created successfully; otherwise, <see langword="false" />.</returns>
     public static bool TryCreatePropertyGroup(out PropertyGroup? group, out string? error)
     {
@@ -150,7 +150,7 @@ public class PropertyGroup : IDisposable
     /// Attempts to copy the properties from this property group to the specified target property group.
     /// </summary>
     /// <param name="target">The target property group to copy properties to.</param>
-    /// <param name="error">The error message if the copy operation fails; otherwise, null.</param>
+    /// <param name="error">The error message if the copy operation fails; otherwise, <see langword="null" />.</param>
     /// <returns><see langword="true"/> if the properties were copied successfully; otherwise, <see langword="false"/>.</returns>
     /// <exception cref="ObjectDisposedException">Thrown if this property group has been disposed.</exception>
     public bool TryCopyPropertiesTo(PropertyGroup target, out string? error)

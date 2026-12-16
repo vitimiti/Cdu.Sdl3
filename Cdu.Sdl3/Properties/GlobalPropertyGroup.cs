@@ -35,8 +35,8 @@ public sealed class GlobalPropertyGroup : PropertyGroup
     /// <summary>
     /// Attempts to get the global property group.
     /// </summary>
-    /// <param name="group">The global property group if successful; otherwise, null.</param>
-    /// <param name="error">The error message if the global property group could not be obtained; otherwise, null.</param>
+    /// <param name="group">The global property group if successful; otherwise, <see langword="null" />.</param>
+    /// <param name="error">The error message if the global property group could not be obtained; otherwise, <see langword="null" />.</param>
     /// <returns><see langword="true" /> if the global property group was obtained successfully; otherwise, <see langword="false" />.</returns>
     public static bool TryGetGlobalPropertyGroup(out GlobalPropertyGroup? group, out string? error)
     {

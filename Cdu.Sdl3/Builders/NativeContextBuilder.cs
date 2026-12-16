@@ -204,8 +204,8 @@ public sealed class NativeContextBuilder
     /// <summary>
     /// Attempts to build the native context for the application, capturing any errors that occur during the process.
     /// </summary>
-    /// <param name="context">The built <see cref="NativeContext"/> instance if successful; otherwise, null.</param>
-    /// <param name="error">The error message if the build fails; otherwise, null.</param>
+    /// <param name="context">The built <see cref="NativeContext"/> instance if successful; otherwise, <see langword="null" />.</param>
+    /// <param name="error">The error message if the build fails; otherwise, <see langword="null" />.</param>
     /// <returns><see langword="true"/> if the build succeeds; otherwise, <see langword="false"/>.</returns>
     public bool TryBuild(out NativeContext? context, out string? error)
     {
