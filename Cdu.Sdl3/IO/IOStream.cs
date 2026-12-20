@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -14,6 +15,7 @@ public sealed unsafe class IOStream : Stream
     private readonly Sdl.IOStream* _context;
     private readonly GCHandle _streamHandle;
 
+    private MemoryHandle _memoryHandle;
     private bool _disposed;
 
     private IOStream(Sdl.IOStream* context)
@@ -25,6 +27,12 @@ public sealed unsafe class IOStream : Stream
     {
         _context = context;
         _streamHandle = streamHandle;
+    }
+
+    private IOStream(Sdl.IOStream* context, MemoryHandle memoryHandle)
+    {
+        _context = context;
+        _memoryHandle = memoryHandle;
     }
 
     /// <summary>
@@ -119,13 +127,17 @@ public sealed unsafe class IOStream : Stream
     /// <exception cref="InvalidOperationException">Thrown if the memory stream cannot be created.</exception>
     public static IOStream FromMemory<T>(Memory<T> memory)
     {
-        var memorySpan = memory.Span;
-        var context = Sdl.IOFromMem(Unsafe.AsPointer(ref memorySpan), (nuint)memorySpan.Length);
+        var memoryHandle = memory.Pin();
+        var context = Sdl.IOFromMem(
+            memoryHandle.Pointer,
+            (nuint)(memory.Length * Marshal.SizeOf<T>())
+        );
+
         return context is null
             ? throw new InvalidOperationException(
                 $"Unable to create {nameof(IOStream)} from memory: {Sdl.GetError()}."
             )
-            : new IOStream(context);
+            : new IOStream(context, memoryHandle);
     }
 
     /// <summary>
@@ -136,13 +148,17 @@ public sealed unsafe class IOStream : Stream
     /// <exception cref="InvalidOperationException">Thrown if the memory stream cannot be created.</exception>
     public static IOStream FromMemory<T>(ReadOnlyMemory<T> memory)
     {
-        var memorySpan = memory.Span;
-        var context = Sdl.IOFromMem(Unsafe.AsPointer(ref memorySpan), (nuint)memorySpan.Length);
+        var memoryHandle = memory.Pin();
+        var context = Sdl.IOFromMem(
+            memoryHandle.Pointer,
+            (nuint)(memory.Length * Marshal.SizeOf<T>())
+        );
+
         return context is null
             ? throw new InvalidOperationException(
                 $"Unable to create {nameof(IOStream)} from memory: {Sdl.GetError()}."
             )
-            : new IOStream(context);
+            : new IOStream(context, memoryHandle);
     }
 
     /// <summary>
@@ -239,11 +255,14 @@ public sealed unsafe class IOStream : Stream
         var filePtr = (byte*)Marshal.StringToCoTaskMemUTF8(file);
         try
         {
-            if (!Sdl.SaveFile(filePtr, Unsafe.AsPointer(ref data), (nuint)data.Length))
+            fixed (byte* dataPtr = data)
             {
-                throw new InvalidOperationException(
-                    $"Unable to save the file '{file}': {Sdl.GetError()}."
-                );
+                if (!Sdl.SaveFile(filePtr, dataPtr, (nuint)data.Length))
+                {
+                    throw new InvalidOperationException(
+                        $"Unable to save the file '{file}': {Sdl.GetError()}."
+                    );
+                }
             }
         }
         finally
@@ -288,13 +307,16 @@ public sealed unsafe class IOStream : Stream
     public override int Read(Span<byte> buffer)
     {
         ThrowIfDisposed();
-        var result = Sdl.ReadIO(_context, Unsafe.AsPointer(ref buffer), (nuint)buffer.Length);
-        var status = Sdl.GetIOStatus(_context);
-        return result == 0 && status is not Sdl.IOStatus.Eof
-            ? throw new InvalidOperationException(
-                $"Unable to read from the stream: {Sdl.GetError()}."
-            )
-            : (int)result;
+        fixed (byte* bufferPtr = buffer)
+        {
+            var result = Sdl.ReadIO(_context, bufferPtr, (nuint)buffer.Length);
+            var status = Sdl.GetIOStatus(_context);
+            return result == 0 && status is not Sdl.IOStatus.Eof
+                ? throw new InvalidOperationException(
+                    $"Unable to read from the stream: {Sdl.GetError()}."
+                )
+                : (int)result;
+        }
     }
 
     /// <summary>
@@ -379,12 +401,15 @@ public sealed unsafe class IOStream : Stream
     public override void Write(ReadOnlySpan<byte> buffer)
     {
         ThrowIfDisposed();
-        var result = (int)Sdl.WriteIO(_context, Unsafe.AsPointer(ref buffer), (nuint)buffer.Length);
-        if (result < buffer.Length)
+        fixed (byte* bufferPtr = buffer)
         {
-            throw new InvalidOperationException(
-                $"Unable to write to the stream: {Sdl.GetError()}."
-            );
+            var result = (int)Sdl.WriteIO(_context, bufferPtr, (nuint)buffer.Length);
+            if (result < buffer.Length)
+            {
+                throw new InvalidOperationException(
+                    $"Unable to write to the stream: {Sdl.GetError()}."
+                );
+            }
         }
     }
 
@@ -402,8 +427,9 @@ public sealed unsafe class IOStream : Stream
         ReadOnlySpan<byte> fmt = "%s\0"u8;
         var messageBytes = Encoding.UTF8.GetBytes(message);
         fixed (byte* messagePtr = messageBytes)
+        fixed (byte* fmtPtr = fmt)
         {
-            var result = (int)Sdl.IOprintf(_context, (byte*)Unsafe.AsPointer(ref fmt), messagePtr);
+            var result = (int)Sdl.IOprintf(_context, fmtPtr, messagePtr);
             if (result < messageBytes.Length)
             {
                 throw new InvalidOperationException(
@@ -486,11 +512,14 @@ public sealed unsafe class IOStream : Stream
     public void SaveFile(ReadOnlySpan<byte> data, bool closeIO = false)
     {
         ThrowIfDisposed();
-        if (!Sdl.SaveFileIO(_context, Unsafe.AsPointer(ref data), (nuint)data.Length, closeIO))
+        fixed (byte* dataPtr = data)
         {
-            throw new InvalidOperationException(
-                $"Unable to save the file to the stream: {Sdl.GetError()}."
-            );
+            if (!Sdl.SaveFileIO(_context, dataPtr, (nuint)data.Length, closeIO))
+            {
+                throw new InvalidOperationException(
+                    $"Unable to save the file to the stream: {Sdl.GetError()}."
+                );
+            }
         }
     }
 
@@ -975,6 +1004,7 @@ public sealed unsafe class IOStream : Stream
             _streamHandle.Free();
         }
 
+        _memoryHandle.Dispose();
         Close();
     }
 

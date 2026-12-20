@@ -234,18 +234,21 @@ public sealed unsafe class Storage : IDisposable
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
-            if (
-                !Sdl.ReadStorageFile(
-                    _handle,
-                    pathPtr,
-                    Unsafe.AsPointer(ref destination),
-                    (ulong)destination.Length
-                )
-            )
+            fixed (byte* destinationPtr = destination)
             {
-                throw new InvalidOperationException(
-                    $"Failed to read file '{path}': {Sdl.GetError()}."
-                );
+                if (
+                    !Sdl.ReadStorageFile(
+                        _handle,
+                        pathPtr,
+                        destinationPtr,
+                        (ulong)destination.Length
+                    )
+                )
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to read file '{path}': {Sdl.GetError()}."
+                    );
+                }
             }
         }
         finally
@@ -269,18 +272,14 @@ public sealed unsafe class Storage : IDisposable
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
-            if (
-                !Sdl.WriteStorageFile(
-                    _handle,
-                    pathPtr,
-                    Unsafe.AsPointer(ref source),
-                    (ulong)source.Length
-                )
-            )
+            fixed (byte* sourcePtr = source)
             {
-                throw new InvalidOperationException(
-                    $"Failed to write file '{path}': {Sdl.GetError()}."
-                );
+                if (!Sdl.WriteStorageFile(_handle, pathPtr, sourcePtr, (ulong)source.Length))
+                {
+                    throw new InvalidOperationException(
+                        $"Failed to write file '{path}': {Sdl.GetError()}."
+                    );
+                }
             }
         }
         finally
