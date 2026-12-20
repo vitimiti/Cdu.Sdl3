@@ -169,15 +169,15 @@ public class PropertyGroup : IDisposable
     /// <summary>
     /// Locks the properties of this property group, preventing further modifications until the lock is released.
     /// </summary>
-    /// <returns>An <see cref="IDisposable"/> that releases the lock when disposed.</returns>
+    /// <returns>A <see cref="LockedPropertyGroup"/> that releases the lock when disposed.</returns>
     /// <exception cref="ObjectDisposedException">Thrown if this property group has been disposed.</exception>
     /// <exception cref="InvalidOperationException">Thrown if the lock operation fails.</exception>
-    public IDisposable Lock()
+    public LockedPropertyGroup Lock()
     {
         ThrowIfDisposed();
         return !Sdl.LockProperties(ID)
             ? throw new InvalidOperationException($"Failed to lock properties: {Sdl.GetError()}.")
-            : (IDisposable)new LockedPropertyGroup(this);
+            : new LockedPropertyGroup(this);
     }
 
     /// <summary>
@@ -852,35 +852,6 @@ public class PropertyGroup : IDisposable
         }
 
         callbacks.EnumerateProperties?.Invoke(Marshal.PtrToStringUTF8((nint)name) ?? string.Empty);
-    }
-
-    private sealed class LockedPropertyGroup(PropertyGroup group) : IDisposable
-    {
-        private bool _disposed;
-
-        public PropertyGroup Group { get; } = group;
-
-        internal bool Unlocked { get; private set; } = false;
-
-        public void Dispose()
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            _disposed = true;
-            try
-            {
-                Sdl.UnlockProperties(Group.ID);
-                Unlocked = true;
-            }
-            catch
-            {
-                // Ignore exceptions during unlock
-                Unlocked = false;
-            }
-        }
     }
 
     private sealed class Callbacks
