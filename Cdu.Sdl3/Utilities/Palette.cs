@@ -8,6 +8,8 @@ namespace Cdu.Sdl3.Utilities;
 /// </summary>
 public sealed unsafe class Palette : IDisposable
 {
+    private readonly bool _ownsHandle = true;
+
     private bool _disposed;
 
     /// <summary>
@@ -82,6 +84,17 @@ public sealed unsafe class Palette : IDisposable
     }
 
     /// <summary>
+    /// Initializes a new instance of the <see cref="Palette"/> class with the specified native handle and ownership flag.
+    /// </summary>
+    /// <param name="handle">The native handle of the palette.</param>
+    /// <param name="ownsHandle">Indicates whether the palette owns the native handle.</param>
+    internal Palette(Sdl.Palette* handle, bool ownsHandle = true)
+    {
+        Handle = handle;
+        _ownsHandle = ownsHandle;
+    }
+
+    /// <summary>
     /// Tries to create a new instance of the <see cref="Palette"/> class with the specified number of colors.
     /// </summary>
     /// <param name="colorCount">The number of colors in the palette.</param>
@@ -114,7 +127,10 @@ public sealed unsafe class Palette : IDisposable
         }
 
         _disposed = true;
-        Sdl.DestroyPalette(Handle);
+        if (_ownsHandle)
+        {
+            Sdl.DestroyPalette(Handle);
+        }
     }
 
     /// <summary>
