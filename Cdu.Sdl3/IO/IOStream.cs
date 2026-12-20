@@ -4,6 +4,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using Cdu.Sdl3.Internals;
 using Cdu.Sdl3.Properties;
+using Cdu.Sdl3.Video;
 
 namespace Cdu.Sdl3.IO;
 
@@ -12,26 +13,27 @@ namespace Cdu.Sdl3.IO;
 /// </summary>
 public sealed unsafe class IOStream : Stream
 {
-    private readonly Sdl.IOStream* _context;
     private readonly GCHandle _streamHandle;
 
     private MemoryHandle _memoryHandle;
     private bool _disposed;
 
+    internal Sdl.IOStream* Handle { get; }
+
     private IOStream(Sdl.IOStream* context)
     {
-        _context = context;
+        Handle = context;
     }
 
     private IOStream(Sdl.IOStream* context, GCHandle streamHandle)
     {
-        _context = context;
+        Handle = context;
         _streamHandle = streamHandle;
     }
 
     private IOStream(Sdl.IOStream* context, MemoryHandle memoryHandle)
     {
-        _context = context;
+        Handle = context;
         _memoryHandle = memoryHandle;
     }
 
@@ -39,22 +41,18 @@ public sealed unsafe class IOStream : Stream
     /// Gets a value indicating whether the stream can be read.
     /// </summary>
     public override bool CanRead =>
-        _context is not null
-        && !_disposed
-        && Sdl.GetIOStatus(_context) is not Sdl.IOStatus.WriteOnly;
+        Handle is not null && !_disposed && Sdl.GetIOStatus(Handle) is not Sdl.IOStatus.WriteOnly;
 
     /// <summary>
     /// Gets a value indicating whether the stream can be sought.
     /// </summary>
-    public override bool CanSeek => _context is not null && !_disposed;
+    public override bool CanSeek => Handle is not null && !_disposed;
 
     /// <summary>
     /// Gets a value indicating whether the stream can be written to.
     /// </summary>
     public override bool CanWrite =>
-        _context is not null
-        && !_disposed
-        && Sdl.GetIOStatus(_context) is not Sdl.IOStatus.ReadOnly;
+        Handle is not null && !_disposed && Sdl.GetIOStatus(Handle) is not Sdl.IOStatus.ReadOnly;
 
     /// <summary>
     /// Gets the length of the stream.
@@ -64,7 +62,7 @@ public sealed unsafe class IOStream : Stream
         get
         {
             ThrowIfDisposed();
-            var result = Sdl.GetIOSize(_context);
+            var result = Sdl.GetIOSize(Handle);
             return result < 0
                 ? throw new InvalidOperationException(
                     $"Unable to get the size of the stream: {Sdl.GetError()}."
@@ -99,7 +97,7 @@ public sealed unsafe class IOStream : Stream
         bool binaryMode = false
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var fmode = ConstructFOpenMode(access, mode, binaryMode);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         var fmodePtr = (byte*)Marshal.StringToCoTaskMemUTF8(fmode);
@@ -213,7 +211,7 @@ public sealed unsafe class IOStream : Stream
     /// <exception cref="InvalidOperationException">Thrown if the file cannot be loaded.</exception>
     public static byte[] LoadFile(string file)
     {
-        ArgumentException.ThrowIfNullOrEmpty(file);
+        ArgumentException.ThrowIfNullOrWhiteSpace(file);
         var filePtr = (byte*)Marshal.StringToCoTaskMemUTF8(file);
         try
         {
@@ -251,7 +249,7 @@ public sealed unsafe class IOStream : Stream
     /// <exception cref="InvalidOperationException">Thrown if the file cannot be saved.</exception>
     public static void SaveFile(string file, ReadOnlySpan<byte> data)
     {
-        ArgumentException.ThrowIfNullOrEmpty(file);
+        ArgumentException.ThrowIfNullOrWhiteSpace(file);
         var filePtr = (byte*)Marshal.StringToCoTaskMemUTF8(file);
         try
         {
@@ -279,7 +277,7 @@ public sealed unsafe class IOStream : Stream
     public override void Flush()
     {
         ThrowIfDisposed();
-        if (!Sdl.FlushIO(_context))
+        if (!Sdl.FlushIO(Handle))
         {
             throw new InvalidOperationException($"Unable to flush the stream: {Sdl.GetError()}.");
         }
@@ -309,8 +307,8 @@ public sealed unsafe class IOStream : Stream
         ThrowIfDisposed();
         fixed (byte* bufferPtr = buffer)
         {
-            var result = Sdl.ReadIO(_context, bufferPtr, (nuint)buffer.Length);
-            var status = Sdl.GetIOStatus(_context);
+            var result = Sdl.ReadIO(Handle, bufferPtr, (nuint)buffer.Length);
+            var status = Sdl.GetIOStatus(Handle);
             return result == 0 && status is not Sdl.IOStatus.Eof
                 ? throw new InvalidOperationException(
                     $"Unable to read from the stream: {Sdl.GetError()}."
@@ -331,7 +329,7 @@ public sealed unsafe class IOStream : Stream
     {
         ThrowIfDisposed();
         var result = Sdl.SeekIO(
-            _context,
+            Handle,
             offset,
             origin switch
             {
@@ -358,7 +356,7 @@ public sealed unsafe class IOStream : Stream
     public long Tell()
     {
         ThrowIfDisposed();
-        var result = Sdl.TellIO(_context);
+        var result = Sdl.TellIO(Handle);
         return result < 0
             ? throw new InvalidOperationException(
                 $"Unable to tell the position in the stream: {Sdl.GetError()}."
@@ -403,7 +401,7 @@ public sealed unsafe class IOStream : Stream
         ThrowIfDisposed();
         fixed (byte* bufferPtr = buffer)
         {
-            var result = (int)Sdl.WriteIO(_context, bufferPtr, (nuint)buffer.Length);
+            var result = (int)Sdl.WriteIO(Handle, bufferPtr, (nuint)buffer.Length);
             if (result < buffer.Length)
             {
                 throw new InvalidOperationException(
@@ -429,7 +427,7 @@ public sealed unsafe class IOStream : Stream
         fixed (byte* messagePtr = messageBytes)
         fixed (byte* fmtPtr = fmt)
         {
-            var result = (int)Sdl.IOprintf(_context, fmtPtr, messagePtr);
+            var result = (int)Sdl.IOprintf(Handle, fmtPtr, messagePtr);
             if (result < messageBytes.Length)
             {
                 throw new InvalidOperationException(
@@ -447,7 +445,7 @@ public sealed unsafe class IOStream : Stream
     public override void Close()
     {
         ThrowIfDisposed();
-        if (!Sdl.CloseIO(_context))
+        if (!Sdl.CloseIO(Handle))
         {
             throw new InvalidOperationException(
                 $"Unable to close {nameof(IOStream)}: {Sdl.GetError()}."
@@ -464,7 +462,7 @@ public sealed unsafe class IOStream : Stream
     public IOStreamPropertyGroup GetProperties()
     {
         ThrowIfDisposed();
-        var id = Sdl.GetIOProperties(_context);
+        var id = Sdl.GetIOProperties(Handle);
         return id == 0
             ? throw new InvalidOperationException(
                 $"Unable to get the {nameof(IOStream)} properties: {Sdl.GetError()}."
@@ -482,7 +480,7 @@ public sealed unsafe class IOStream : Stream
     public byte[] LoadFile(bool closeIO = false)
     {
         ThrowIfDisposed();
-        var data = Sdl.LoadFileIO(_context, out var datasize, closeIO);
+        var data = Sdl.LoadFileIO(Handle, out var datasize, closeIO);
         if (data is null)
         {
             throw new InvalidOperationException(
@@ -514,7 +512,7 @@ public sealed unsafe class IOStream : Stream
         ThrowIfDisposed();
         fixed (byte* dataPtr = data)
         {
-            if (!Sdl.SaveFileIO(_context, dataPtr, (nuint)data.Length, closeIO))
+            if (!Sdl.SaveFileIO(Handle, dataPtr, (nuint)data.Length, closeIO))
             {
                 throw new InvalidOperationException(
                     $"Unable to save the file to the stream: {Sdl.GetError()}."
@@ -532,7 +530,7 @@ public sealed unsafe class IOStream : Stream
     public new byte ReadByte()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU8(_context, out var value)
+        return !Sdl.ReadU8(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a byte from the stream: {Sdl.GetError()}."
             )
@@ -548,7 +546,7 @@ public sealed unsafe class IOStream : Stream
     public sbyte ReadSByte()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS8(_context, out var value)
+        return !Sdl.ReadS8(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a signed byte from the stream: {Sdl.GetError()}."
             )
@@ -564,7 +562,7 @@ public sealed unsafe class IOStream : Stream
     public ushort ReadUInt16LittleEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU16LE(_context, out var value)
+        return !Sdl.ReadU16LE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 16-bit unsigned integer (little-endian) from the stream: {Sdl.GetError()}."
             )
@@ -580,7 +578,7 @@ public sealed unsafe class IOStream : Stream
     public short ReadInt16LittleEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS16LE(_context, out var value)
+        return !Sdl.ReadS16LE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 16-bit signed integer (little-endian) from the stream: {Sdl.GetError()}."
             )
@@ -596,7 +594,7 @@ public sealed unsafe class IOStream : Stream
     public ushort ReadUInt16BigEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU16BE(_context, out var value)
+        return !Sdl.ReadU16BE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 16-bit unsigned integer (big-endian) from the stream: {Sdl.GetError()}."
             )
@@ -612,7 +610,7 @@ public sealed unsafe class IOStream : Stream
     public short ReadInt16BigEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS16BE(_context, out var value)
+        return !Sdl.ReadS16BE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 16-bit signed integer (big-endian) from the stream: {Sdl.GetError()}."
             )
@@ -628,7 +626,7 @@ public sealed unsafe class IOStream : Stream
     public uint ReadUInt32LittleEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU32LE(_context, out var value)
+        return !Sdl.ReadU32LE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 32-bit unsigned integer (little-endian) from the stream: {Sdl.GetError()}."
             )
@@ -644,7 +642,7 @@ public sealed unsafe class IOStream : Stream
     public int ReadInt32LittleEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS32LE(_context, out var value)
+        return !Sdl.ReadS32LE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 32-bit signed integer (little-endian) from the stream: {Sdl.GetError()}."
             )
@@ -660,7 +658,7 @@ public sealed unsafe class IOStream : Stream
     public uint ReadUInt32BigEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU32BE(_context, out var value)
+        return !Sdl.ReadU32BE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 32-bit unsigned integer (big-endian) from the stream: {Sdl.GetError()}."
             )
@@ -676,7 +674,7 @@ public sealed unsafe class IOStream : Stream
     public int ReadInt32BigEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS32BE(_context, out var value)
+        return !Sdl.ReadS32BE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 32-bit signed integer (big-endian) from the stream: {Sdl.GetError()}."
             )
@@ -692,7 +690,7 @@ public sealed unsafe class IOStream : Stream
     public long ReadInt64LittleEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS64LE(_context, out var value)
+        return !Sdl.ReadS64LE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 64-bit signed integer (little-endian) from the stream: {Sdl.GetError()}."
             )
@@ -708,7 +706,7 @@ public sealed unsafe class IOStream : Stream
     public long ReadInt64BigEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadS64BE(_context, out var value)
+        return !Sdl.ReadS64BE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 64-bit signed integer (big-endian) from the stream: {Sdl.GetError()}."
             )
@@ -724,7 +722,7 @@ public sealed unsafe class IOStream : Stream
     public ulong ReadUInt64LittleEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU64LE(_context, out var value)
+        return !Sdl.ReadU64LE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 64-bit unsigned integer (little-endian) from the stream: {Sdl.GetError()}."
             )
@@ -740,7 +738,7 @@ public sealed unsafe class IOStream : Stream
     public ulong ReadUInt64BigEndian()
     {
         ThrowIfDisposed();
-        return !Sdl.ReadU64BE(_context, out var value)
+        return !Sdl.ReadU64BE(Handle, out var value)
             ? throw new InvalidOperationException(
                 $"Unable to read a 64-bit unsigned integer (big-endian) from the stream: {Sdl.GetError()}."
             )
@@ -756,7 +754,7 @@ public sealed unsafe class IOStream : Stream
     public override void WriteByte(byte value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU8(_context, value))
+        if (!Sdl.WriteU8(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a byte to the stream: {Sdl.GetError()}."
@@ -773,7 +771,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteSByte(sbyte value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS8(_context, value))
+        if (!Sdl.WriteS8(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a signed byte to the stream: {Sdl.GetError()}."
@@ -790,7 +788,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteUInt16LittleEndian(ushort value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU16LE(_context, value))
+        if (!Sdl.WriteU16LE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 16-bit unsigned integer (little-endian) to the stream: {Sdl.GetError()}."
@@ -807,7 +805,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteInt16LittleEndian(short value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS16LE(_context, value))
+        if (!Sdl.WriteS16LE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 16-bit signed integer (little-endian) to the stream: {Sdl.GetError()}."
@@ -824,7 +822,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteUInt16BigEndian(ushort value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU16BE(_context, value))
+        if (!Sdl.WriteU16BE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 16-bit unsigned integer (big-endian) to the stream: {Sdl.GetError()}."
@@ -841,7 +839,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteInt16BigEndian(short value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS16BE(_context, value))
+        if (!Sdl.WriteS16BE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 16-bit signed integer (big-endian) to the stream: {Sdl.GetError()}."
@@ -858,7 +856,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteUInt32LittleEndian(uint value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU32LE(_context, value))
+        if (!Sdl.WriteU32LE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 32-bit unsigned integer (little-endian) to the stream: {Sdl.GetError()}."
@@ -875,7 +873,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteInt32LittleEndian(int value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS32LE(_context, value))
+        if (!Sdl.WriteS32LE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 32-bit signed integer (little-endian) to the stream: {Sdl.GetError()}."
@@ -892,7 +890,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteUInt32BigEndian(uint value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU32BE(_context, value))
+        if (!Sdl.WriteU32BE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 32-bit unsigned integer (big-endian) to the stream: {Sdl.GetError()}."
@@ -909,7 +907,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteInt32BigEndian(int value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS32BE(_context, value))
+        if (!Sdl.WriteS32BE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 32-bit signed integer (big-endian) to the stream: {Sdl.GetError()}."
@@ -926,7 +924,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteUInt64LittleEndian(ulong value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU64LE(_context, value))
+        if (!Sdl.WriteU64LE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 64-bit unsigned integer (little-endian) to the stream: {Sdl.GetError()}."
@@ -943,7 +941,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteInt64LittleEndian(long value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS64LE(_context, value))
+        if (!Sdl.WriteS64LE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 64-bit signed integer (little-endian) to the stream: {Sdl.GetError()}."
@@ -960,7 +958,7 @@ public sealed unsafe class IOStream : Stream
     public void WriteUInt64BigEndian(ulong value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteU64BE(_context, value))
+        if (!Sdl.WriteU64BE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 64-bit unsigned integer (big-endian) to the stream: {Sdl.GetError()}."
@@ -977,12 +975,60 @@ public sealed unsafe class IOStream : Stream
     public void WriteInt64BigEndian(long value)
     {
         ThrowIfDisposed();
-        if (!Sdl.WriteS64BE(_context, value))
+        if (!Sdl.WriteS64BE(Handle, value))
         {
             throw new InvalidOperationException(
                 $"Unable to write a 64-bit signed integer (big-endian) to the stream: {Sdl.GetError()}."
             );
         }
+    }
+
+    /// <summary>
+    /// Loads a surface from the stream.
+    /// </summary>
+    /// <param name="closeIO">Indicates whether to close the underlying IO stream after loading the surface.</param>
+    /// <returns>The loaded surface.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the surface cannot be loaded from the stream.</exception>
+    public Surface LoadSurface(bool closeIO = false)
+    {
+        var handle = Sdl.LoadSurfaceIO(Handle, closeIO);
+        return handle is null
+            ? throw new InvalidOperationException(
+                $"Failed to load surface from stream: {Sdl.GetError()}."
+            )
+            : new Surface(handle);
+    }
+
+    /// <summary>
+    /// Loads a BMP image from the stream.
+    /// </summary>
+    /// <param name="closeIO">Indicates whether to close the underlying IO stream after loading the BMP image.</param>
+    /// <returns>The loaded BMP image as a surface.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the BMP image cannot be loaded from the stream.</exception>
+    public Surface LoadBmp(bool closeIO = false)
+    {
+        var handle = Sdl.LoadBmpIO(Handle, closeIO);
+        return handle is null
+            ? throw new InvalidOperationException(
+                $"Failed to load BMP from stream: {Sdl.GetError()}."
+            )
+            : new Surface(handle);
+    }
+
+    /// <summary>
+    /// Loads a PNG image from the stream.
+    /// </summary>
+    /// <param name="closeIO">Indicates whether to close the underlying IO stream after loading the PNG image.</param>
+    /// <returns>The loaded PNG image as a surface.</returns>
+    /// <exception cref="InvalidOperationException">Thrown if the PNG image cannot be loaded from the stream.</exception>
+    public Surface LoadPng(bool closeIO = false)
+    {
+        var handle = Sdl.LoadPngIO(Handle, closeIO);
+        return handle is null
+            ? throw new InvalidOperationException(
+                $"Failed to load PNG from stream: {Sdl.GetError()}."
+            )
+            : new Surface(handle);
     }
 
     /// <inheritdoc cref="Stream.Dispose(bool)"/>
