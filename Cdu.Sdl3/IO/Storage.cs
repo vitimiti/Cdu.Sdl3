@@ -85,8 +85,8 @@ public sealed unsafe class Storage : IDisposable
     /// <exception cref="InvalidOperationException">Thrown if the user storage cannot be opened.</exception>
     public static Storage OpenUser(string org, string app, PropertyGroup? properties = null)
     {
-        ArgumentException.ThrowIfNullOrEmpty(org);
-        ArgumentException.ThrowIfNullOrEmpty(app);
+        ArgumentException.ThrowIfNullOrWhiteSpace(org);
+        ArgumentException.ThrowIfNullOrWhiteSpace(app);
         var orgPtr = (byte*)Marshal.StringToCoTaskMemUTF8(org);
         var appPtr = (byte*)Marshal.StringToCoTaskMemUTF8(app);
         try
@@ -203,7 +203,7 @@ public sealed unsafe class Storage : IDisposable
     public ulong GetFileSize(string path)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -230,7 +230,7 @@ public sealed unsafe class Storage : IDisposable
     public void ReadFile(string path, Span<byte> destination)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -268,7 +268,7 @@ public sealed unsafe class Storage : IDisposable
     public void WriteFile(string path, ReadOnlySpan<byte> source)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -298,7 +298,7 @@ public sealed unsafe class Storage : IDisposable
     public void CreateDirectory(string path)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -327,7 +327,7 @@ public sealed unsafe class Storage : IDisposable
     public void EnumerateDirectory(string path, FileSystem.EnumerateDirectoryCallback callback)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(callback);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
@@ -363,7 +363,7 @@ public sealed unsafe class Storage : IDisposable
     public void RemovePath(string path)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -391,8 +391,8 @@ public sealed unsafe class Storage : IDisposable
     public void RenamePath(string oldPath, string newPath)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(oldPath);
-        ArgumentException.ThrowIfNullOrEmpty(newPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(oldPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newPath);
         var oldPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(oldPath);
         var newPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(newPath);
         try
@@ -422,8 +422,8 @@ public sealed unsafe class Storage : IDisposable
     public void CopyFile(string oldPath, string newPath)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(oldPath);
-        ArgumentException.ThrowIfNullOrEmpty(newPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(oldPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newPath);
         var oldPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(oldPath);
         var newPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(newPath);
         try
@@ -453,7 +453,7 @@ public sealed unsafe class Storage : IDisposable
     public PathInfo GetPathInfo(string path)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -486,7 +486,7 @@ public sealed unsafe class Storage : IDisposable
     )
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         var patternPtr = (byte*)Marshal.StringToCoTaskMemUTF8(pattern);
         try

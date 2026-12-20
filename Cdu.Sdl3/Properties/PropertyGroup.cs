@@ -191,7 +191,7 @@ public class PropertyGroup : IDisposable
     public unsafe void SetProperty(string name, nint value, PointerCleanupCallback? cleanup)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -269,7 +269,7 @@ public class PropertyGroup : IDisposable
     public unsafe void SetProperty(string name, nint value)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -319,7 +319,7 @@ public class PropertyGroup : IDisposable
     public unsafe void SetProperty(string name, string? value)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         var valuePtr = value is null ? null : (byte*)Marshal.StringToCoTaskMemUTF8(value);
         try
@@ -375,7 +375,7 @@ public class PropertyGroup : IDisposable
     public unsafe void SetProperty(string name, long value)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -425,7 +425,7 @@ public class PropertyGroup : IDisposable
     public unsafe void SetProperty(string name, float value)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -475,7 +475,7 @@ public class PropertyGroup : IDisposable
     public unsafe void SetProperty(string name, bool value)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -524,7 +524,7 @@ public class PropertyGroup : IDisposable
     public unsafe bool HasProperty(string name)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -545,7 +545,7 @@ public class PropertyGroup : IDisposable
     public unsafe PropertyType GetPropertyType(string name)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -567,7 +567,7 @@ public class PropertyGroup : IDisposable
     public unsafe nint GetPointerProperty(string name, nint defaultValue = 0)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -589,7 +589,7 @@ public class PropertyGroup : IDisposable
     public unsafe string? GetStringProperty(string name, string? defaultValue = null)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         var defaultValuePtr = defaultValue is null
             ? null
@@ -621,7 +621,7 @@ public class PropertyGroup : IDisposable
     public unsafe long GetNumberProperty(string name, long defaultValue = 0)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -643,7 +643,7 @@ public class PropertyGroup : IDisposable
     public unsafe float GetFloatProperty(string name, float defaultValue = 0)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -665,7 +665,7 @@ public class PropertyGroup : IDisposable
     public unsafe bool GetBooleanProperty(string name, bool defaultValue = false)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {
@@ -686,7 +686,7 @@ public class PropertyGroup : IDisposable
     public unsafe void ClearProperty(string name)
     {
         ThrowIfDisposed();
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
         var namePtr = (byte*)Marshal.StringToCoTaskMemUTF8(name);
         try
         {

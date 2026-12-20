@@ -67,7 +67,7 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the preference path cannot be retrieved.</exception>
     public static string GetPrefPath(string? org, string app)
     {
-        ArgumentException.ThrowIfNullOrEmpty(app);
+        ArgumentException.ThrowIfNullOrWhiteSpace(app);
         var orgPtr = (byte*)Marshal.StringToCoTaskMemUTF8(org);
         var appPtr = (byte*)Marshal.StringToCoTaskMemUTF8(app);
         try
@@ -167,7 +167,7 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the directory cannot be created.</exception>
     public static void CreateDirectory(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -215,7 +215,7 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the directory cannot be enumerated.</exception>
     public static void EnumerateDirectory(string path, EnumerateDirectoryCallback callback)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         ArgumentNullException.ThrowIfNull(callback);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
@@ -274,7 +274,7 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the path cannot be removed.</exception>
     public static void RemovePath(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -321,8 +321,8 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the path cannot be renamed.</exception>
     public static void RenamePath(string oldPath, string newPath)
     {
-        ArgumentException.ThrowIfNullOrEmpty(oldPath);
-        ArgumentException.ThrowIfNullOrEmpty(newPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(oldPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newPath);
         var oldPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(oldPath);
         var newPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(newPath);
         try
@@ -372,8 +372,8 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the file cannot be copied.</exception>
     public static void CopyFile(string oldPath, string newPath)
     {
-        ArgumentException.ThrowIfNullOrEmpty(oldPath);
-        ArgumentException.ThrowIfNullOrEmpty(newPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(oldPath);
+        ArgumentException.ThrowIfNullOrWhiteSpace(newPath);
         var oldPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(oldPath);
         var newPathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(newPath);
         try
@@ -423,7 +423,7 @@ public static unsafe class FileSystem
     /// <exception cref="InvalidOperationException">Thrown if the path information cannot be retrieved.</exception>
     public static PathInfo GetPathInfo(string path)
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         try
         {
@@ -478,7 +478,7 @@ public static unsafe class FileSystem
         bool isCaseInsensitive = true
     )
     {
-        ArgumentException.ThrowIfNullOrEmpty(path);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
         var pathPtr = (byte*)Marshal.StringToCoTaskMemUTF8(path);
         var patternPtr = (byte*)Marshal.StringToCoTaskMemUTF8(pattern);
         try
