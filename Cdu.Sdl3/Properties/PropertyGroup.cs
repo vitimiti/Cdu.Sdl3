@@ -252,7 +252,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -302,7 +302,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -358,7 +358,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -408,7 +408,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -458,7 +458,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -508,7 +508,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -717,7 +717,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -763,7 +763,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
@@ -797,7 +797,7 @@ public class PropertyGroup : IDisposable
             error = null;
             return true;
         }
-        catch (InvalidOperationException ex)
+        catch (Exception ex)
         {
             error = ex.Message;
             return false;
