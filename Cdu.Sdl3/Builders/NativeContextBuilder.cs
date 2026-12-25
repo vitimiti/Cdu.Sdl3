@@ -176,9 +176,9 @@ public sealed class NativeContextBuilder
     /// <summary>
     /// Sets the logger for the native context.
     /// </summary>
-    /// <param name="logger">The logger instance.</param>
+    /// <param name="logger">The logger instance, or <see langword="null"/> if no logger is provided.</param>
     /// <returns>The current instance of <see cref="NativeContextBuilder"/> for method chaining.</returns>
-    public NativeContextBuilder WithLogger<T>(ILogger<T> logger)
+    public NativeContextBuilder WithLogger<T>(ILogger<T>? logger)
     {
         _logger = logger;
         _loggerHandle = GCHandle.Alloc(_logger);
