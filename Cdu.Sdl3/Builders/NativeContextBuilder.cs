@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using Cdu.Sdl3.Internals;
@@ -192,13 +193,14 @@ public sealed class NativeContextBuilder
     /// <exception cref="InvalidOperationException">Thrown if SDL fails to initialize with the specified subsystems or metadata.</exception>
     public NativeContext Build()
     {
+        Sdl.SetMainReady();
         InitLoggingPriorities();
         InitAppMetadata();
         return !Sdl.InitSubSystem(_initFlags)
             ? throw new InvalidOperationException(
                 $"Failed to initialize SDL with subsystems {_initFlags}: {Sdl.GetError()}."
             )
-            : new NativeContext(_logger, _loggerHandle);
+            : new NativeContext(_loggerHandle);
     }
 
     /// <summary>
@@ -223,7 +225,7 @@ public sealed class NativeContextBuilder
         }
     }
 
-    private void InitLoggingPriorities()
+    private unsafe void InitLoggingPriorities()
     {
         if (_logger is null)
         {
@@ -259,6 +261,14 @@ public sealed class NativeContextBuilder
         {
             Sdl.SetLogPriorities(Sdl.LogPriority.Invalid);
         }
+
+        if (_loggerHandle.IsAllocated)
+        {
+            Sdl.SetLogOutputFunction(
+                &LoggerCallbackHandler,
+                (void*)GCHandle.ToIntPtr(_loggerHandle)
+            );
+        }
     }
 
     private unsafe void InitAppMetadata()
@@ -282,6 +292,45 @@ public sealed class NativeContextBuilder
             {
                 Marshal.FreeCoTaskMem((IntPtr)valuePtr);
             }
+        }
+    }
+
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
+    private static unsafe void LoggerCallbackHandler(
+        void* userdata,
+        Sdl.LogCategory category,
+        Sdl.LogPriority priority,
+        byte* message
+    )
+    {
+        if (userdata is null)
+        {
+            return;
+        }
+
+        var handle = GCHandle.FromIntPtr((nint)userdata);
+        if (handle.Target is not ILogger logger)
+        {
+            return;
+        }
+
+        var messageString = Marshal.PtrToStringUTF8((nint)message);
+        if (messageString is not null)
+        {
+            Sdl.Log(
+                logger,
+                priority switch
+                {
+                    Sdl.LogPriority.Debug => LogLevel.Debug,
+                    Sdl.LogPriority.Info => LogLevel.Information,
+                    Sdl.LogPriority.Warn => LogLevel.Warning,
+                    Sdl.LogPriority.Error => LogLevel.Error,
+                    Sdl.LogPriority.Critical => LogLevel.Critical,
+                    _ => LogLevel.None,
+                },
+                category,
+                messageString
+            );
         }
     }
 }
