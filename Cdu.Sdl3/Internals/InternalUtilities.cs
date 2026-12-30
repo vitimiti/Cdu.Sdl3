@@ -1,12 +1,13 @@
 using System.Drawing;
 using Cdu.Sdl3.IO;
+using Cdu.Sdl3.Video;
 
 namespace Cdu.Sdl3.Internals;
 
 /// <summary>
 /// A class with utility methods for internal use within the Cdu.Sdl3 library.
 /// </summary>
-internal static class InternalUtilities
+internal static unsafe class InternalUtilities
 {
     /// <summary>
     /// Creates a <see cref="PathInfo"/> instance from a native SDL path info structure.
@@ -74,6 +75,32 @@ internal static class InternalUtilities
 
         return result;
     }
+
+    public static Sdl.DisplayMode GetNativeDisplayModeFromManaged(DisplayMode mode) =>
+        new Sdl.DisplayMode
+        {
+            DisplayID = mode.DisplayID,
+            Format = mode.Format,
+            W = mode.Size.Width,
+            H = mode.Size.Height,
+            PixelDensity = mode.PixelDensity,
+            RefreshRate = mode.RefreshRate,
+            RefreshRateNumerator = mode.RefreshRateFraction.Numerator,
+            RefreshRateDenominator = mode.RefreshRateFraction.Denominator,
+            Internal = (Sdl.DisplayModeData*)mode.Internal,
+        };
+
+    public static DisplayMode CreateManagedDisplayModeFromNative(Sdl.DisplayMode* mode) =>
+        new()
+        {
+            DisplayID = mode->DisplayID,
+            Format = mode->Format,
+            Size = new Size(mode->W, mode->H),
+            PixelDensity = mode->PixelDensity,
+            RefreshRate = mode->RefreshRate,
+            RefreshRateFraction = (mode->RefreshRateNumerator, mode->RefreshRateDenominator),
+            Internal = (nint)mode->Internal,
+        };
 
     private static long NanosecondsToTicks(long nanoseconds) => nanoseconds / 100;
 

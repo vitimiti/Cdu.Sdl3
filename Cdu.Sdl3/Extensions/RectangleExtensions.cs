@@ -1,5 +1,6 @@
 using System.Drawing;
 using Cdu.Sdl3.Internals;
+using Cdu.Sdl3.Video;
 
 namespace Cdu.Sdl3.Extensions;
 
@@ -128,6 +129,32 @@ public static class RectangleExtensions
 
             intersection = (new Point(x1, y1), new Point(x2, y2));
             return true;
+        }
+
+        public Display GetDisplay()
+        {
+            var id = Sdl.GetDisplayForRect(r.ToRect());
+            return id == 0
+                ? throw new InvalidOperationException(
+                    $"Failed to get display for rectangle: {Sdl.GetError()}."
+                )
+                : new Display(id);
+        }
+
+        public bool TryGetDisplay(out Display? display, out string? error)
+        {
+            try
+            {
+                display = r.GetDisplay();
+                error = null;
+                return true;
+            }
+            catch (Exception ex)
+            {
+                display = null;
+                error = ex.Message;
+                return false;
+            }
         }
 
         /// <summary>

@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Text;
 using Cdu.Sdl3.Internals;
 
 namespace Cdu.Sdl3.Properties;
@@ -19,50 +18,42 @@ public class IOStreamPropertyGroup : PropertyGroup
     /// <summary>
     /// Gets the Windows handle associated with the IO stream.
     /// </summary>
-    public nint WindowsHandle =>
-        GetPointerProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamWindowsHandlePointer));
+    public nint WindowsHandle => GetPointerProperty(Sdl.PropIOStreamWindowsHandlePointer);
 
     /// <summary>
     /// Gets the standard IO file associated with the IO stream.
     /// </summary>
-    public nint StdIOFile =>
-        GetPointerProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamStdIOFilePointer));
+    public nint StdIOFile => GetPointerProperty(Sdl.PropIOStreamStdIOFilePointer);
 
     /// <summary>
     /// Gets the file descriptor associated with the IO stream.
     /// </summary>
-    public long FileDescriptor =>
-        GetNumberProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamFileDescriptorNumber));
+    public long FileDescriptor => GetNumberProperty(Sdl.PropIOStreamFileDescriptorNumber);
 
     /// <summary>
     /// Gets the Android AAsset associated with the IO stream.
     /// </summary>
-    public nint AndroidAAsset =>
-        GetPointerProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamAndroidAAssetPointer));
+    public nint AndroidAAsset => GetPointerProperty(Sdl.PropIOStreamAndroidAAssetPointer);
 
     /// <summary>
     /// Gets the memory pointer associated with the IO stream.
     /// </summary>
-    public nint Memory =>
-        GetPointerProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamMemoryPointer));
+    public nint Memory => GetPointerProperty(Sdl.PropIOStreamMemoryPointer);
 
     /// <summary>
     /// Gets the size of the memory associated with the IO stream.
     /// </summary>
-    public long MemorySize =>
-        GetNumberProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamMemorySizeNumber));
+    public long MemorySize => GetNumberProperty(Sdl.PropIOStreamMemorySizeNumber);
 
     /// <summary>
     /// Gets the dynamic memory pointer associated with the IO stream.
     /// </summary>
-    public nint DynamicMemory =>
-        GetPointerProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamDynamicMemoryPointer));
+    public nint DynamicMemory => GetPointerProperty(Sdl.PropIOStreamDynamicMemoryPointer);
 
     /// <summary>
     /// Gets the size of the dynamic memory chunk associated with the IO stream.
     /// </summary>
-    public long DynamicChunkSize =>
-        GetNumberProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamDynamicChunkSizeNumber));
+    public long DynamicChunkSize => GetNumberProperty(Sdl.PropIOStreamDynamicChunkSizeNumber);
 
     /// <summary>
     /// Gets the memory free function associated with the IO stream.
@@ -72,6 +63,6 @@ public class IOStreamPropertyGroup : PropertyGroup
     public T GetMemoryFreeFunc<T>()
         where T : Delegate =>
         Marshal.GetDelegateForFunctionPointer<T>(
-            GetPointerProperty(Encoding.UTF8.GetString(Sdl.PropIOStreamMemoryFreeFuncPointer))
+            GetPointerProperty(Sdl.PropIOStreamMemoryFreeFuncPointer)
         );
 }

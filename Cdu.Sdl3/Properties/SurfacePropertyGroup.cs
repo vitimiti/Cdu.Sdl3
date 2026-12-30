@@ -1,5 +1,4 @@
 using System.Drawing;
-using System.Text;
 using Cdu.Sdl3.Internals;
 
 namespace Cdu.Sdl3.Properties;
@@ -21,8 +20,8 @@ public sealed class SurfacePropertyGroup : PropertyGroup
     /// </summary>
     public float SdrWhitePoint
     {
-        get => GetFloatProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceSdrWhitePointFloat));
-        set => SetProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceSdrWhitePointFloat), value);
+        get => GetFloatProperty(Sdl.PropSurfaceSdrWhitePointFloat);
+        set => SetProperty(Sdl.PropSurfaceSdrWhitePointFloat, value);
     }
 
     /// <summary>
@@ -30,8 +29,8 @@ public sealed class SurfacePropertyGroup : PropertyGroup
     /// </summary>
     public float HdrHeadroom
     {
-        get => GetFloatProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceHdrHeadroomFloat));
-        set => SetProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceHdrHeadroomFloat), value);
+        get => GetFloatProperty(Sdl.PropSurfaceHdrHeadroomFloat);
+        set => SetProperty(Sdl.PropSurfaceHdrHeadroomFloat, value);
     }
 
     /// <summary>
@@ -39,8 +38,8 @@ public sealed class SurfacePropertyGroup : PropertyGroup
     /// </summary>
     public string? TonemapOperator
     {
-        get => GetStringProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceTonemapOperatorString));
-        set => SetProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceTonemapOperatorString), value);
+        get => GetStringProperty(Sdl.PropSurfaceTonemapOperatorString);
+        set => SetProperty(Sdl.PropSurfaceTonemapOperatorString, value);
     }
 
     /// <summary>
@@ -50,13 +49,13 @@ public sealed class SurfacePropertyGroup : PropertyGroup
     {
         get =>
             new(
-                (int)GetNumberProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceHotspotXNumber)),
-                (int)GetNumberProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceHotspotYNumber))
+                (int)GetNumberProperty(Sdl.PropSurfaceHotspotXNumber),
+                (int)GetNumberProperty(Sdl.PropSurfaceHotspotYNumber)
             );
         set
         {
-            SetProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceHotspotXNumber), value.X);
-            SetProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceHotspotYNumber), value.Y);
+            SetProperty(Sdl.PropSurfaceHotspotXNumber, value.X);
+            SetProperty(Sdl.PropSurfaceHotspotYNumber, value.Y);
         }
     }
 
@@ -65,7 +64,7 @@ public sealed class SurfacePropertyGroup : PropertyGroup
     /// </summary>
     public float Rotation
     {
-        get => GetFloatProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceRotationFloat));
-        set => SetProperty(Encoding.UTF8.GetString(Sdl.PropSurfaceRotationFloat), value);
+        get => GetFloatProperty(Sdl.PropSurfaceRotationFloat);
+        set => SetProperty(Sdl.PropSurfaceRotationFloat, value);
     }
 }

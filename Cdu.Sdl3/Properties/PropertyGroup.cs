@@ -804,6 +804,98 @@ public class PropertyGroup : IDisposable
         }
     }
 
+    /// <summary>
+    /// Sets a property with the specified name, value, and optional cleanup callback.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="value">The value of the property.</param>
+    /// <param name="cleanup">The optional cleanup callback for the property.</param>
+    internal void SetProperty(
+        ReadOnlySpan<byte> name,
+        nint value,
+        PointerCleanupCallback? cleanup
+    ) => SetProperty(Encoding.UTF8.GetString(name), value, cleanup);
+
+    /// <summary>
+    /// Sets a property with the specified name and value.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="value">The value of the property.</param>
+    internal void SetProperty(ReadOnlySpan<byte> name, nint value) =>
+        SetProperty(Encoding.UTF8.GetString(name), value);
+
+    /// <summary>
+    /// Sets a property with the specified name and string value.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="value">The string value of the property.</param>
+    internal void SetProperty(ReadOnlySpan<byte> name, string? value) =>
+        SetProperty(Encoding.UTF8.GetString(name), value);
+
+    /// <summary>
+    /// Sets a property with the specified name and numeric value.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="value">The numeric value of the property.</param>
+    internal void SetProperty(ReadOnlySpan<byte> name, long value) =>
+        SetProperty(Encoding.UTF8.GetString(name), value);
+
+    /// <summary>
+    /// Sets a property with the specified name and floating-point value.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="value">The floating-point value of the property.</param>
+    internal void SetProperty(ReadOnlySpan<byte> name, float value) =>
+        SetProperty(Encoding.UTF8.GetString(name), value);
+
+    /// <summary>
+    /// Sets a property with the specified name and boolean value.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="value">The boolean value of the property.</param>
+    internal void SetProperty(ReadOnlySpan<byte> name, bool value) =>
+        SetProperty(Encoding.UTF8.GetString(name), value);
+
+    /// <summary>
+    /// Gets a pointer property with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="defaultValue">The default value to return if the property is not found.</param>
+    internal nint GetPointerProperty(ReadOnlySpan<byte> name, nint defaultValue = 0) =>
+        GetPointerProperty(Encoding.UTF8.GetString(name), defaultValue);
+
+    /// <summary>
+    /// Gets a string property with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="defaultValue">The default value to return if the property is not found.</param>
+    internal string? GetStringProperty(ReadOnlySpan<byte> name, string? defaultValue = null) =>
+        GetStringProperty(Encoding.UTF8.GetString(name), defaultValue);
+
+    /// <summary>
+    /// Gets a numeric property with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="defaultValue">The default value to return if the property is not found.</param>
+    internal long GetNumberProperty(ReadOnlySpan<byte> name, long defaultValue = 0) =>
+        GetNumberProperty(Encoding.UTF8.GetString(name), defaultValue);
+
+    /// <summary>
+    /// Gets a floating-point property with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="defaultValue">The default value to return if the property is not found.</param>
+    internal float GetFloatProperty(ReadOnlySpan<byte> name, float defaultValue = 0) =>
+        GetFloatProperty(Encoding.UTF8.GetString(name), defaultValue);
+
+    /// <summary>
+    /// Gets a boolean property with the specified name.
+    /// </summary>
+    /// <param name="name">The name of the property, as a UTF-8 encoded byte span.</param>
+    /// <param name="defaultValue">The default value to return if the property is not found.</param>
+    internal bool GetBooleanProperty(ReadOnlySpan<byte> name, bool defaultValue = false) =>
+        GetBooleanProperty(Encoding.UTF8.GetString(name), defaultValue);
+
     private static void AllocateCallbacks() =>
         _callbacksHandle = GCHandle.Alloc(CallbacksInstances);
 

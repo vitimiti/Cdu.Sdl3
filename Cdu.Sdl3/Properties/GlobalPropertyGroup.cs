@@ -32,6 +32,9 @@ public sealed class GlobalPropertyGroup : PropertyGroup
     internal GlobalPropertyGroup(Sdl.PropertiesID id)
         : base(id, ownsProperties: false) { }
 
+    public nint VideoWaylandWLDisplayPointer =>
+        GetPointerProperty(Sdl.PropGlobalVideoWaylandWLDisplayPointer);
+
     /// <summary>
     /// Attempts to get the global property group.
     /// </summary>
