@@ -5,6 +5,10 @@ namespace Cdu.Sdl3.Internals;
 
 internal static unsafe partial class Sdl
 {
+    [LibraryImport(DllName, EntryPoint = "SDL_malloc")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial void* Malloc(nuint size);
+
     [LibraryImport(DllName, EntryPoint = "SDL_free")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial void Free(void* ptr);
