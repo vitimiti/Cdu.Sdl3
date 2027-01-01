@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Cdu.Sdl3.Gpu;
 using Cdu.Sdl3.Internals;
 
 namespace Cdu.Sdl3.Utilities;
@@ -483,6 +484,11 @@ public readonly record struct PixelFormat(uint Value)
     /// </summary>
     public bool IsFourCC => Value != 0 && PixelFlag != 1;
 
+    /// <summary>
+    /// Gets the corresponding GPU texture format for this pixel format.
+    /// </summary>
+    public GpuTextureFormat GpuTextureFormat => Sdl.GetGpuTextureFormatFromPixelFormat(this);
+
     private uint PixelOrder => (Value >> 20) & 0x0F;
 
     /// <summary>
@@ -564,6 +570,14 @@ public readonly record struct PixelFormat(uint Value)
         byte bits,
         byte bytes
     ) => 1 << 28 | (uint)type << 24 | order << 20 | (uint)layout << 16 | (uint)bits << 8 | bytes;
+
+    /// <summary>
+    /// Converts a GPU texture format to the corresponding pixel format.
+    /// </summary>
+    /// <param name="format">The GPU texture format.</param>
+    /// <returns>The corresponding pixel format.</returns>
+    public static PixelFormat GetFromGpuTextureFormat(GpuTextureFormat format) =>
+        Sdl.GetPixelFormatFromGpuTextureFormat(format);
 
     /// <summary>
     /// Defines a pixel format with the specified type, order, layout, bits, and bytes.
